@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OUTLINE — минималистичный магазин одежды с самовывозом</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/common.css">
+  <link rel="stylesheet" href="/css/catalog.css">
+  <script src="/js/api.js" defer></script>
+  <script src="/js/auth-ui.js" defer></script>
+  <script src="/js/catalog.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/index.html" class="brand-logo">OUTLINE</a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <a href="/index.html" class="nav-link" data-nav="catalog">Каталог</a>
+        <a href="/order.html" class="nav-link" data-nav="order">Оформление заказа</a>
+        <a href="/admin.html" class="nav-link" data-nav="admin" data-admin-only hidden>Админ-панель</a>
+        <div class="mobile-auth-slot" id="mobile-auth-slot"><button type="button" class="btn btn-primary btn-sm" data-open-auth="login">Войти</button></div>
+      </nav>
+
+      <div class="header-actions">
+        <div class="auth-header-slot" id="auth-header-slot"><button type="button" class="btn btn-primary btn-sm" data-open-auth="login">Войти</button></div>
+        <button
+          type="button"
+          class="burger-btn"
+          id="burger-btn"
+          aria-label="Открыть меню"
+          aria-expanded="false"
+          aria-controls="main-nav"
+        >
+          <span class="burger-lines" aria-hidden="true">
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Секция 1: Спокойный Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-content">
+            <p class="hero-eyebrow hero-reveal hero-reveal--1">Осенне-зимняя коллекция · Шоурум в Москве</p>
+            <h1 class="hero-title hero-reveal hero-reveal--1">
+              Спокойная одежда<br>из плотных натуральных тканей.
+            </h1>
+            <p class="hero-lead hero-reveal hero-reveal--2">
+              Шерсть, плотный хлопковый футер 480 г/м² и матовые влагозащитные ткани. Выберите модели на сайте — мы отложим и отпарим их к вашему приезду в шоурум. Оплата только после примерки.
+            </p>
+            <div class="hero-actions hero-reveal hero-reveal--3">
+              <a href="#catalog" class="btn btn-primary btn-lg hero-cta-primary">
+                <span>Выбрать в каталоге</span>
+                <span class="cta-arrow-box cta-arrow-box--down" aria-hidden="true">
+                  <svg class="cta-arrow cta-arrow--primary" viewBox="0 0 16 16" fill="none">
+                    <path d="M8 3.25V12.25M8 12.25L4.25 8.5M8 12.25L11.75 8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <svg class="cta-arrow cta-arrow--clone" viewBox="0 0 16 16" fill="none">
+                    <path d="M8 3.25V12.25M8 12.25L4.25 8.5M8 12.25L11.75 8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </a>
+              <a href="/order.html" class="btn btn-secondary btn-lg">Записаться на примерку</a>
+            </div>
+
+            <div class="hero-specs hero-reveal hero-reveal--3">
+              <div class="hero-spec-item">
+                <strong class="hero-spec-value">Отпарим к визиту</strong>
+                <span class="hero-spec-label">Вещи ждут вас в примерочной</span>
+              </div>
+              <div class="hero-spec-item">
+                <strong class="hero-spec-value">Оплата после примерки</strong>
+                <span class="hero-spec-label">Без предоплаты и комиссий</span>
+              </div>
+              <div class="hero-spec-item">
+                <strong class="hero-spec-value">10:00 — 21:00</strong>
+                <span class="hero-spec-label">Большая Никитская, 24 · ежедневно</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual hero-reveal hero-reveal--2">
+            <div class="hero-editorial-frame" id="hero-editorial-frame">
+              <div class="hero-editorial-media has-fallback">
+                <img src="/images/item-1.jpg" alt="Пальто-кокон Wool 01">
+                <div class="media-fallback studio-surface tone-outerwear" aria-hidden="true">
+                  <span class="studio-mark">OUTLINE</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="hero-look-chip"
+                id="hero-look-trigger"
+                data-product-id="1"
+              >
+                <span class="hero-look-left">
+                  <span class="hero-look-name">Пальто-кокон Wool 01</span>
+                  <span class="hero-look-sub">Итальянская шерсть</span>
+                </span>
+                <span class="hero-look-price">
+                  <span>24 990 ₽</span>
+                  <span class="cta-arrow-box cta-arrow-box--right" aria-hidden="true">
+                    <svg class="cta-arrow cta-arrow--primary" viewBox="0 0 16 16" fill="none">
+                      <path d="M3.25 8H12.25M12.25 8L8.5 4.25M12.25 8L8.5 11.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <svg class="cta-arrow cta-arrow--clone" viewBox="0 0 16 16" fill="none">
+                      <path d="M3.25 8H12.25M12.25 8L8.5 4.25M12.25 8L8.5 11.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Секция 2: Обсидиановая секция доверия -->
+    <section class="story-section" id="philosophy" data-header-theme="dark">
+      <div class="container">
+        <div class="story-header">
+          <div>
+            <p class="story-eyebrow">Почему вещи служат долго</p>
+            <h2 class="story-heading">Качество, которое чувствуется руками</h2>
+          </div>
+          <span class="story-counter" id="story-counter" aria-live="polite">1 из 4</span>
+        </div>
+
+        <div class="story-layout">
+          <div class="story-steps-wrap">
+            <div class="story-track" aria-hidden="true">
+              <div class="story-progress"></div>
+            </div>
+
+            <article class="story-step is-active" data-story-step="0" tabindex="0">
+              <span class="story-step-index">Ткань и плотность</span>
+              <h3 class="story-step-title">Материалы, которые держат форму годами</h3>
+              <p class="story-step-text">
+                Костюмная шерсть, плотный хлопковый футер 480 г/м² и матовые мембраны без синтетического блеска. Ткани проходят предварительную усадку и не скатываются в носке.
+              </p>
+              <div class="story-mobile-visual has-fallback">
+                <img src="/images/item-1.jpg" alt="Пальто-кокон Wool 01" loading="lazy">
+                <div class="media-fallback studio-surface studio-surface--dark scene-tone-0" aria-hidden="true">
+                  <span class="studio-mark">OUTLINE</span>
+                </div>
+                <span class="story-mobile-badge">Итальянская шерсть · Подкладка из вискозы</span>
+              </div>
+            </article>
+
+            <article class="story-step" data-story-step="1" tabindex="0">
+              <span class="story-step-index">Конструкция</span>
+              <h3 class="story-step-title">Посадка, продуманная в движении</h3>
+              <p class="story-step-text">
+                Точный баланс плеча, глубокие карманы, усиленные швы и продуманный объём. Вещи держат форму с утра и не теряют силуэт к вечеру.
+              </p>
+              <div class="story-mobile-visual has-fallback">
+                <img src="/images/item-4.jpg" alt="Оверсайз худи Heavy 480" loading="lazy">
+                <div class="media-fallback studio-surface studio-surface--dark scene-tone-1" aria-hidden="true">
+                  <span class="studio-mark">OUTLINE</span>
+                </div>
+                <span class="story-mobile-badge">Футер 480 г/м² · Не скатывается</span>
+              </div>
+            </article>
+
+            <article class="story-step" data-story-step="2" tabindex="0">
+              <span class="story-step-index">Сочетаемость</span>
+              <h3 class="story-step-title">Капсула в единой спокойной палитре</h3>
+              <p class="story-step-text">
+                Верхняя одежда, база и аксессуары сшиты в родственных оттенках — любую модель легко сочетать с остальными вещами линии без долгих подборов.
+              </p>
+              <div class="story-mobile-visual has-fallback">
+                <img src="/images/item-2.jpg" alt="Структурный тренч Shell" loading="lazy">
+                <div class="media-fallback studio-surface studio-surface--dark scene-tone-2" aria-hidden="true">
+                  <span class="studio-mark">OUTLINE</span>
+                </div>
+                <span class="story-mobile-badge">8 моделей · Родственная палитра</span>
+              </div>
+            </article>
+
+            <article class="story-step" data-story-step="3" tabindex="0">
+              <span class="story-step-index">Спокойная примерка</span>
+              <h3 class="story-step-title">Оплата только после того, как вещь села</h3>
+              <p class="story-step-text">
+                Выберите удобное время, приезжайте в тихий шоурум на Большой Никитской и примерьте отпаренную вещь без предоплаты и спешки.
+              </p>
+              <div class="story-mobile-visual has-fallback">
+                <img src="/images/showroom.jpg" alt="Шоурум на Большой Никитской" loading="lazy">
+                <div class="media-fallback studio-surface studio-surface--dark scene-tone-3" aria-hidden="true">
+                  <span class="studio-mark">OUTLINE</span>
+                </div>
+                <span class="story-mobile-badge">Отпарим к визиту · 6 мин от «Тверской»</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="story-stage">
+            <div class="story-frame">
+              <div class="story-scene is-active" data-story-scene="0">
+                <div class="story-scene-media has-fallback">
+                  <img src="/images/item-1.jpg" alt="Пальто-кокон Wool 01" loading="lazy">
+                  <div class="media-fallback studio-surface studio-surface--dark scene-tone-0" aria-hidden="true">
+                    <span class="studio-mark">OUTLINE</span>
+                  </div>
+                </div>
+                <div class="story-scene-caption">
+                  <h3 class="story-caption-title">Пальто-кокон Wool 01</h3>
+                  <div class="story-caption-tags">
+                    <span class="story-tag">Итальянская шерсть</span>
+                    <span class="story-tag">Подкладка из вискозы</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="story-scene" data-story-scene="1">
+                <div class="story-scene-media has-fallback">
+                  <img src="/images/item-4.jpg" alt="Оверсайз худи Heavy 480" loading="lazy">
+                  <div class="media-fallback studio-surface studio-surface--dark scene-tone-1" aria-hidden="true">
+                    <span class="studio-mark">OUTLINE</span>
+                  </div>
+                </div>
+                <div class="story-scene-caption">
+                  <h3 class="story-caption-title">Оверсайз худи Heavy 480</h3>
+                  <div class="story-caption-tags">
+                    <span class="story-tag">Футер 480 г/м²</span>
+                    <span class="story-tag">Не скатывается</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="story-scene" data-story-scene="2">
+                <div class="story-scene-media has-fallback">
+                  <img src="/images/item-2.jpg" alt="Структурный тренч Shell" loading="lazy">
+                  <div class="media-fallback studio-surface studio-surface--dark scene-tone-2" aria-hidden="true">
+                    <span class="studio-mark">OUTLINE</span>
+                  </div>
+                </div>
+                <div class="story-scene-caption">
+                  <h3 class="story-caption-title">Структурный тренч Shell</h3>
+                  <div class="story-caption-tags">
+                    <span class="story-tag">8 моделей</span>
+                    <span class="story-tag">Родственная палитра</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="story-scene" data-story-scene="3">
+                <div class="story-scene-media has-fallback">
+                  <img src="/images/showroom.jpg" alt="Шоурум на Большой Никитской" loading="lazy">
+                  <div class="media-fallback studio-surface studio-surface--dark scene-tone-3" aria-hidden="true">
+                    <span class="studio-mark">OUTLINE</span>
+                  </div>
+                </div>
+                <div class="story-scene-caption">
+                  <h3 class="story-caption-title">Шоурум на Большой Никитской</h3>
+                  <div class="story-caption-tags">
+                    <span class="story-tag">Отпарим к визиту</span>
+                    <span class="story-tag">6 мин от «Тверской»</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Секция 3: Каталог -->
+    <section class="catalog-section" id="catalog">
+      <div class="container">
+        <div class="catalog-header">
+          <h2 class="section-heading">Коллекция</h2>
+          <span class="catalog-counter" id="catalog-counter" aria-live="polite"></span>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div class="category-tabs" id="category-tabs" role="tablist" aria-label="Категории товаров">
+            <span class="category-tabs-indicator" id="category-tabs-indicator" aria-hidden="true"></span>
+            <button
+              type="button"
+              class="category-tab is-active"
+              role="tab"
+              aria-selected="true"
+              data-category-id=""
+            >Все</button>
+          </div>
+
+          <div class="toolbar-controls">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <input
+                type="search"
+                id="catalog-search"
+                class="search-input"
+                placeholder="Поиск по названию или описанию..."
+                autocomplete="off"
+                aria-label="Поиск по каталогу"
+              >
+              <button
+                type="button"
+                id="search-clear-btn"
+                class="search-clear"
+                aria-label="Очистить поиск"
+                hidden
+              >×</button>
+            </div>
+
+            <label class="stock-toggle">
+              <input type="checkbox" id="in-stock-toggle">
+              <span class="stock-toggle-track" aria-hidden="true"></span>
+              <span>Только в наличии</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="products-grid" id="products-grid"></div>
+
+        <div class="catalog-state" id="catalog-empty" hidden>
+          <h3 class="catalog-state-title">Ничего не найдено</h3>
+          <p class="catalog-state-text">Попробуйте изменить запрос или снять фильтр наличия.</p>
+          <button type="button" id="reset-filters-btn" class="btn btn-primary btn-md">Сбросить фильтры</button>
+        </div>
+
+        <div class="catalog-state" id="catalog-error" hidden>
+          <h3 class="catalog-state-title">Ошибка загрузки</h3>
+          <p class="catalog-state-text" id="catalog-error-text">Не удалось загрузить каталог товаров.</p>
+          <button type="button" id="retry-catalog-btn" class="btn btn-primary btn-md">Повторить</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quick View Drawer -->
+  <div class="quick-view-backdrop" id="quick-view-backdrop" aria-hidden="true">
+    <aside
+      class="quick-view-drawer"
+      id="quick-view-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quick-view-title"
+    >
+      <div class="qv-header">
+        <span class="qv-header-category" id="quick-view-header-category">Коллекция</span>
+        <button type="button" class="qv-close" id="quick-view-close" aria-label="Закрыть быстрый просмотр">×</button>
+      </div>
+
+      <div class="qv-body">
+        <div class="qv-media has-fallback" id="quick-view-media">
+          <img class="qv-main-img" id="quick-view-img" src="" alt="" data-fallback-bound="true">
+          <div class="media-fallback studio-surface tone-outerwear" id="quick-view-fallback" aria-hidden="true">
+            <span class="studio-mark">OUTLINE</span>
+          </div>
+          <button
+            type="button"
+            class="qv-gallery-nav qv-gallery-nav--prev"
+            id="quick-view-prev"
+            aria-label="Предыдущее фото"
+            hidden
+          >
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M9.75 3.75L5.5 8L9.75 12.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="qv-gallery-nav qv-gallery-nav--next"
+            id="quick-view-next"
+            aria-label="Следующее фото"
+            hidden
+          >
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6.25 3.75L10.5 8L6.25 12.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="qv-gallery-counter" id="quick-view-gallery-counter" hidden>1 / 4</span>
+        </div>
+
+        <div class="qv-thumbs" id="quick-view-thumbs" role="tablist" aria-label="Ракурсы модели" hidden></div>
+
+        <div class="qv-meta-row">
+          <span class="qv-stock-badge" id="quick-view-stock"></span>
+        </div>
+
+        <h2 class="qv-title" id="quick-view-title"></h2>
+        <div class="qv-price" id="quick-view-price"></div>
+        <p class="qv-desc" id="quick-view-desc"></p>
+
+        <dl class="qv-specs">
+          <div class="qv-spec-row">
+            <dt>Состав и уход</dt>
+            <dd id="quick-view-composition"></dd>
+          </div>
+          <div class="qv-spec-row">
+            <dt id="quick-view-fit-label">Посадка</dt>
+            <dd id="quick-view-fit"></dd>
+          </div>
+        </dl>
+
+        <div class="qv-sizes-section">
+          <div class="qv-sizes-head">
+            <span class="qv-sizes-label">Размер</span>
+            <span class="qv-sizes-hint" id="quick-view-size-hint" hidden>Универсальный размер</span>
+          </div>
+          <div class="qv-sizes-grid" id="quick-view-sizes" role="radiogroup" aria-label="Выбор размера"></div>
+          <p class="qv-size-note" id="quick-view-size-note">
+            Сомневаетесь между двумя размерами? Укажите второй в комментарии к заказу — подготовим оба к примерке.
+          </p>
+        </div>
+
+        <dl class="qv-conditions">
+          <div class="qv-condition-row">
+            <dt>Подготовка</dt>
+            <dd id="quick-view-prep-text">Отложим и отпарим вещь к вашему приезду. Оплата только после примерки.</dd>
+          </div>
+          <div class="qv-condition-row">
+            <dt>Оплата</dt>
+            <dd id="quick-view-payment-text">Только после примерки, без предоплаты</dd>
+          </div>
+          <div class="qv-condition-row">
+            <dt>Шоурум</dt>
+            <dd>Большая Никитская, 24 · 6 мин от «Тверской»</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="qv-footer" id="quick-view-footer"></div>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="/index.html" class="brand-logo">OUTLINE</a>
+          <p class="footer-brand-desc">
+            Минималистичная капсульная одежда. Самовывоз с примеркой до оплаты.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Навигация</h3>
+          <ul class="footer-links">
+            <li><a href="/index.html">Каталог</a></li>
+            <li><a href="/order.html">Оформление заказа</a></li>
+            <li data-admin-only hidden><a href="/admin.html">Админ-панель</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Шоурум</h3>
+          <ul class="footer-contacts">
+            <li>Москва, ул. Большая Никитская, 24</li>
+            <li>Ежедневно 10:00 — 21:00</li>
+            <li><a href="tel:+74950102409">+7 (495) 010-24-09</a></li>
+            <li><a href="mailto:hello@outline.store">hello@outline.store</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        © 2026 OUTLINE. Все права защищены.
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

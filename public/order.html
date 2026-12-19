@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OUTLINE — Бронь на примерку</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/common.css">
+  <link rel="stylesheet" href="/css/order.css">
+  <script src="/js/api.js" defer></script>
+  <script src="/js/auth-ui.js" defer></script>
+  <script src="/js/order.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/index.html" class="brand-logo">OUTLINE</a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <a href="/index.html" class="nav-link" data-nav="catalog">Каталог</a>
+        <a href="/order.html" class="nav-link" data-nav="order">Оформление заказа</a>
+        <a href="/admin.html" class="nav-link" data-nav="admin" data-admin-only hidden>Админ-панель</a>
+        <div class="mobile-auth-slot" id="mobile-auth-slot"><button type="button" class="btn btn-primary btn-sm" data-open-auth="login">Войти</button></div>
+      </nav>
+
+      <div class="header-actions">
+        <div class="auth-header-slot" id="auth-header-slot"><button type="button" class="btn btn-primary btn-sm" data-open-auth="login">Войти</button></div>
+        <button
+          type="button"
+          class="burger-btn"
+          id="burger-btn"
+          aria-label="Открыть меню"
+          aria-expanded="false"
+          aria-controls="main-nav"
+        >
+          <span class="burger-lines" aria-hidden="true">
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="order-page">
+      <div class="container">
+        <div class="order-page-header">
+          <h1 class="order-title">Оформление брони</h1>
+          <p class="order-subtitle">
+            Мы отложим выбранную модель к вашему приезду. Оплата в шоуруме только после примерки или осмотра изделия — отказ бесплатный.
+          </p>
+        </div>
+
+        <div class="order-notice" id="order-notice" role="status" hidden></div>
+
+        <div class="order-load-error" id="order-load-error" hidden>
+          <h2 class="order-state-title">Не удалось загрузить каталог</h2>
+          <p class="order-state-text" id="order-load-error-text">Проверьте подключение к серверу и попробуйте снова.</p>
+          <button type="button" id="order-retry-btn" class="btn btn-primary btn-md">Повторить</button>
+        </div>
+
+        <div class="order-layout" id="order-layout">
+          <div class="order-form-card">
+            <form id="order-form" class="order-form" novalidate>
+              <!-- Раздел 1: Выбор модели -->
+              <div class="order-section-group">
+                <h2 class="order-section-title">Выбор модели</h2>
+
+                <div class="form-field">
+                  <label class="form-label order-picker-label" id="product-picker-label">Модель</label>
+                  <div class="order-picker" id="product-picker">
+                    <input type="hidden" id="order-product" name="productId" value="">
+                    <div class="order-picker-slot" id="product-picker-slot">
+                      <div class="order-picker-shell" id="product-picker-shell">
+                        <div class="order-picker-closed-bg" aria-hidden="true"></div>
+                        <div class="order-picker-bubble-layer" aria-hidden="true">
+                          <div class="order-picker-bubble-sheen" aria-hidden="true"></div>
+                        </div>
+                        <div class="order-picker-solid-layer" aria-hidden="true"></div>
+
+                        <button
+                          type="button"
+                          id="product-picker-trigger"
+                          class="order-picker-trigger order-picker-trigger-face"
+                          role="combobox"
+                          aria-haspopup="listbox"
+                          aria-expanded="false"
+                          aria-controls="product-picker-list"
+                          aria-labelledby="product-picker-label product-picker-trigger"
+                          disabled
+                        >
+                          <span class="order-picker-value is-placeholder">Загрузка доступных моделей...</span>
+                          <svg class="order-picker-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="M4 6.25L8 10.25L12 6.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                          </svg>
+                        </button>
+
+                        <div
+                          id="product-picker-menu"
+                          class="order-picker-list-wrap"
+                          aria-hidden="true"
+                        >
+                          <div class="order-picker-list-inner" id="product-picker-list-inner">
+                            <div
+                              id="product-picker-list"
+                              class="order-picker-list"
+                              role="listbox"
+                              aria-label="Доступные модели"
+                            ></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="order-field-error" id="error-productId" hidden></p>
+                </div>
+
+                <div class="order-params-split">
+                  <div class="form-field">
+                    <span class="form-label">Размер</span>
+                    <div class="order-size-grid" id="order-size-group" role="radiogroup" aria-label="Размер">
+                      <label class="order-size-pill" style="--size-index: 0">
+                        <input type="radio" class="order-sr-only" name="size" value="XS">
+                        <span class="order-size-label">XS</span>
+                      </label>
+                      <label class="order-size-pill" style="--size-index: 1">
+                        <input type="radio" class="order-sr-only" name="size" value="S">
+                        <span class="order-size-label">S</span>
+                      </label>
+                      <label class="order-size-pill" style="--size-index: 2">
+                        <input type="radio" class="order-sr-only" name="size" value="M" checked>
+                        <span class="order-size-label">M</span>
+                      </label>
+                      <label class="order-size-pill" style="--size-index: 3">
+                        <input type="radio" class="order-sr-only" name="size" value="L">
+                        <span class="order-size-label">L</span>
+                      </label>
+                      <label class="order-size-pill" style="--size-index: 4">
+                        <input type="radio" class="order-sr-only" name="size" value="XL">
+                        <span class="order-size-label">XL</span>
+                      </label>
+                      <label class="order-size-pill" style="--size-index: 5">
+                        <input type="radio" class="order-sr-only" name="size" value="One Size">
+                        <span class="order-size-label">One Size</span>
+                      </label>
+                    </div>
+                    <p class="order-field-hint" id="order-size-hint" hidden>
+                      Для аксессуаров подходит универсальный размер One Size
+                    </p>
+                    <p class="order-field-error" id="error-size" hidden></p>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="order-quantity">Количество</label>
+                    <div class="order-qty-stepper">
+                      <button type="button" class="order-qty-btn" id="qty-minus" aria-label="Уменьшить количество" disabled>−</button>
+                      <input
+                        type="number"
+                        id="order-quantity"
+                        name="quantity"
+                        class="order-qty-input"
+                        min="1"
+                        max="10"
+                        value="1"
+                        aria-label="Количество"
+                      >
+                      <button type="button" class="order-qty-btn" id="qty-plus" aria-label="Увеличить количество">+</button>
+                    </div>
+                    <p class="order-field-error" id="error-quantity" hidden></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Раздел 2: Дата и время визита -->
+              <div class="order-section-group">
+                <h2 class="order-section-title">Дата и время визита</h2>
+                <input type="hidden" id="order-date" name="orderDate" value="">
+
+                <div class="form-field">
+                  <span class="form-label">День визита</span>
+                  <div class="order-date-chips" id="order-date-chips" role="radiogroup" aria-label="День визита"></div>
+                </div>
+
+                <div class="form-field">
+                  <span class="form-label">Время визита</span>
+                  <div class="order-time-slots" id="order-time-slots" role="radiogroup" aria-label="Время визита"></div>
+                  <p class="order-visit-note">Шоурум открыт ежедневно с 10:00 до 21:00</p>
+                  <p class="order-field-error" id="error-orderDate" hidden></p>
+                </div>
+              </div>
+
+              <!-- Раздел 3: Контакты и оплата -->
+              <div class="order-section-group">
+                <h2 class="order-section-title">Контакты и оплата</h2>
+
+                <div class="order-fields-row">
+                  <div class="form-field">
+                    <label class="form-label" for="order-name">Имя и фамилия</label>
+                    <input
+                      type="text"
+                      id="order-name"
+                      name="clientName"
+                      class="form-input order-input"
+                      maxlength="80"
+                      autocomplete="name"
+                      required
+                      placeholder="Алексей Соколов"
+                    >
+                    <p class="order-field-error" id="error-clientName" hidden></p>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="order-phone">Телефон</label>
+                    <input
+                      type="tel"
+                      id="order-phone"
+                      name="clientPhone"
+                      class="form-input order-input"
+                      maxlength="20"
+                      autocomplete="tel"
+                      required
+                      placeholder="+7 (999) 000-00-00"
+                    >
+                    <p class="order-field-error" id="error-clientPhone" hidden></p>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <span class="form-label">Способ оплаты при получении</span>
+                  <div class="order-payment-grid" id="order-payment-group" role="radiogroup" aria-label="Способ оплаты">
+                    <label class="order-payment-card is-selected">
+                      <input type="radio" class="order-sr-only" name="paymentMethod" value="Картой при получении" checked>
+                      <span class="order-payment-radio" aria-hidden="true"></span>
+                      <svg class="order-payment-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="2.5" y="5.5" width="19" height="13" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
+                        <path d="M2.5 10H21.5" stroke="currentColor" stroke-width="1.6"/>
+                        <path d="M6.5 14.5H10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                      </svg>
+                      <span class="order-payment-text">
+                        <strong class="order-payment-title">Картой при получении</strong>
+                        <span class="order-payment-sub">Visa, Mastercard, Мир, СБП</span>
+                      </span>
+                    </label>
+
+                    <label class="order-payment-card">
+                      <input type="radio" class="order-sr-only" name="paymentMethod" value="Наличными при получении">
+                      <span class="order-payment-radio" aria-hidden="true"></span>
+                      <svg class="order-payment-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="2.5" y="6" width="19" height="12" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
+                        <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.6"/>
+                      </svg>
+                      <span class="order-payment-text">
+                        <strong class="order-payment-title">Наличными при получении</strong>
+                        <span class="order-payment-sub">Оплата на кассе шоурума</span>
+                      </span>
+                    </label>
+                  </div>
+                  <p class="order-field-error" id="error-paymentMethod" hidden></p>
+                </div>
+
+                <div class="form-field">
+                  <div class="order-comment-head">
+                    <label class="form-label" for="order-comment">Комментарий (необязательно)</label>
+                    <span class="order-comment-counter" id="order-comment-count">0 / 500</span>
+                  </div>
+                  <textarea
+                    id="order-comment"
+                    name="comment"
+                    class="form-input order-input order-textarea"
+                    maxlength="500"
+                    rows="3"
+                    placeholder="Например: «подготовьте на примерку ещё размер L» или «позвоните за час до визита»"
+                  ></textarea>
+                  <p class="order-field-error" id="error-comment" hidden></p>
+                </div>
+              </div>
+
+              <div class="order-submit-stack">
+                <div
+                  class="liquid-alert-slot"
+                  id="order-form-error-slot"
+                  aria-live="polite"
+                  aria-atomic="true"
+                  aria-hidden="true"
+                >
+                  <div class="liquid-alert-clip">
+                    <div class="liquid-alert-pill" role="alert">
+                      <div class="liquid-alert-content">
+                        <span class="liquid-alert-icon" aria-hidden="true">
+                          <svg viewBox="0 0 16 16" fill="none">
+                            <path d="M8 4.25V8.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                            <circle cx="8" cy="11.5" r="0.95" fill="currentColor"/>
+                          </svg>
+                        </span>
+                        <span class="liquid-alert-text" id="order-form-error"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="submit" id="order-submit-btn" class="btn btn-primary btn-lg order-submit-btn" disabled>
+                  Подтвердить бронь
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <aside class="order-summary" id="order-summary" aria-label="Сводка заказа">
+            <div class="order-summary-skeleton" id="order-summary-skeleton">
+              <div class="order-skel-head">
+                <div class="order-skel-thumb"></div>
+                <div class="order-skel-meta">
+                  <div class="order-skel-line order-skel-line--short"></div>
+                  <div class="order-skel-line order-skel-line--title"></div>
+                </div>
+              </div>
+              <div class="order-skel-line"></div>
+              <div class="order-skel-line"></div>
+              <div class="order-skel-line order-skel-line--short"></div>
+            </div>
+
+            <div class="order-summary-content" id="order-summary-content" hidden>
+              <div class="order-summary-item">
+                <div class="order-summary-thumb has-fallback" id="order-summary-media">
+                  <div class="order-summary-thumb-empty">—</div>
+                </div>
+                <div class="order-summary-meta">
+                  <span class="order-summary-category" id="summary-category">Модель</span>
+                  <h2 class="order-summary-title" id="summary-title">Выберите модель из коллекции</h2>
+                  <span class="order-summary-unit" id="summary-unit-price">—</span>
+                </div>
+              </div>
+
+              <dl class="order-summary-list">
+                <div class="order-summary-row">
+                  <dt>Размер</dt>
+                  <dd id="summary-size">M</dd>
+                </div>
+                <div class="order-summary-row">
+                  <dt>Количество</dt>
+                  <dd id="summary-qty">1 шт.</dd>
+                </div>
+                <div class="order-summary-row">
+                  <dt>Визит</dt>
+                  <dd id="summary-date">—</dd>
+                </div>
+                <div class="order-summary-row">
+                  <dt>Оплата</dt>
+                  <dd id="summary-payment">Картой при получении</dd>
+                </div>
+              </dl>
+
+              <div class="order-summary-calc">
+                <div class="order-calc-row">
+                  <span>Цена × Кол-во</span>
+                  <span class="order-calc-formula" id="summary-calc-formula">—</span>
+                </div>
+                <div class="order-calc-total">
+                  <span>Итого при получении</span>
+                  <strong class="order-total-value" id="summary-total-price">—</strong>
+                </div>
+              </div>
+
+              <div class="order-showroom-box">
+                <span class="order-showroom-title">Шоурум OUTLINE · Большая Никитская, 24</span>
+                <p class="order-showroom-text">6 минут пешком от м. Тверская и Пушкинская · 10:00 — 21:00</p>
+                <p class="order-showroom-guarantee">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span id="summary-prep-text">Отпарим вещь к визиту · Оплата только после примерки</span>
+                </p>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="order-success" id="order-success" hidden>
+          <div class="order-success-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5.5 12.5L9.75 16.75L18.5 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="order-success-meta">
+            <span class="order-success-code" id="success-code">Бронь №— подтверждена</span>
+            <span class="order-success-status" id="success-status">Новый</span>
+          </div>
+          <h2 class="order-success-title" id="success-title">Бронь подтверждена</h2>
+          <p class="order-success-subtitle">
+            Мы подготовим выбранную модель к вашему визиту в шоурум.
+          </p>
+
+          <dl class="order-success-details" id="success-details"></dl>
+
+          <div class="order-next-steps" aria-label="Что будет дальше">
+            <h3 class="order-next-steps-title">Что будет дальше</h3>
+            <ol class="order-next-steps-list">
+              <li>
+                <strong>Вещь отложена за вами</strong>
+                <span>Мы сняли её с зала и подготовим к выбранному времени.</span>
+              </li>
+              <li>
+                <strong id="success-step2-title">Спокойная примерка</strong>
+                <span id="success-step2-text">В примерочной вещь уже будет отпарена; при желании принесём соседний размер.</span>
+              </li>
+              <li>
+                <strong>Честная оплата</strong>
+                <span id="success-step3-text">Оплачиваете картой или наличными только в том случае, если всё идеально село.</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="order-success-actions">
+            <a href="/index.html" class="btn btn-secondary btn-md">Вернуться в каталог</a>
+            <button type="button" id="order-another-btn" class="btn btn-primary btn-md">
+              Оформить ещё один заказ
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="/index.html" class="brand-logo">OUTLINE</a>
+          <p class="footer-brand-desc">
+            Минималистичная капсульная одежда. Самовывоз с примеркой до оплаты.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Навигация</h3>
+          <ul class="footer-links">
+            <li><a href="/index.html">Каталог</a></li>
+            <li><a href="/order.html">Оформление заказа</a></li>
+            <li data-admin-only hidden><a href="/admin.html">Админ-панель</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Шоурум</h3>
+          <ul class="footer-contacts">
+            <li>Москва, ул. Большая Никитская, 24</li>
+            <li>Ежедневно 10:00 — 21:00</li>
+            <li><a href="tel:+74950102409">+7 (495) 010-24-09</a></li>
+            <li><a href="mailto:hello@outline.store">hello@outline.store</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        © 2026 OUTLINE. Все права защищены.
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

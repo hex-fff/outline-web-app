@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OUTLINE — Панель администратора</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/common.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script src="/js/api.js" defer></script>
+  <script src="/js/auth-ui.js" defer></script>
+  <script src="/js/admin.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/index.html" class="brand-logo">OUTLINE</a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <a href="/index.html" class="nav-link" data-nav="catalog">Каталог</a>
+        <a href="/order.html" class="nav-link" data-nav="order">Оформление заказа</a>
+        <a href="/admin.html" class="nav-link" data-nav="admin" data-admin-only hidden>Админ-панель</a>
+        <div class="mobile-auth-slot" id="mobile-auth-slot"><button type="button" class="btn btn-primary btn-sm" data-open-auth="login">Войти</button></div>
+      </nav>
+
+      <div class="header-actions">
+        <div class="auth-header-slot" id="auth-header-slot"><button type="button" class="btn btn-primary btn-sm" data-open-auth="login">Войти</button></div>
+        <button
+          type="button"
+          class="burger-btn"
+          id="burger-btn"
+          aria-label="Открыть меню"
+          aria-expanded="false"
+          aria-controls="main-nav"
+        >
+          <span class="burger-lines" aria-hidden="true">
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="admin-page">
+      <div class="container">
+        <!-- Состояние A: Гость -->
+        <div class="admin-gate-wrap" id="admin-gate-guest" hidden>
+          <div class="admin-gate-card">
+            <div class="admin-gate-head">
+              <span class="admin-gate-console">Раздел для сотрудников шоурума</span>
+              <span class="admin-gate-dot admin-gate-dot--locked" aria-hidden="true"></span>
+            </div>
+
+            <div class="admin-gate-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M8 10.5V7.5C8 5.29086 9.79086 3.5 12 3.5C14.2091 3.5 16 5.29086 16 7.5V10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <h1 class="admin-gate-title">Вход для администратора</h1>
+            <p class="admin-gate-text">
+              Для просмотра и управления заявками на самовывоз войдите под учётной записью администратора.
+            </p>
+
+            <div class="admin-gate-actions">
+              <button type="button" class="btn btn-primary btn-md" data-open-auth="login">Войти</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Состояние B: Авторизован не как администратор -->
+        <div class="admin-gate-wrap" id="admin-gate-forbidden" hidden>
+          <div class="admin-gate-card">
+            <div class="admin-gate-head">
+              <span class="admin-gate-console">Раздел для сотрудников шоурума</span>
+              <span class="admin-gate-dot admin-gate-dot--warn" aria-hidden="true"></span>
+            </div>
+
+            <div class="admin-gate-icon admin-gate-icon--warn" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 3.5L19.5 6.8V12.2C19.5 16.65 16.3 19.95 12 21C7.7 19.95 4.5 16.65 4.5 12.2V6.8L12 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M12 8.75V13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="12" cy="16" r="0.95" fill="currentColor"/>
+              </svg>
+            </div>
+
+            <h1 class="admin-gate-title">Доступ ограничен</h1>
+            <p class="admin-gate-text" id="admin-forbidden-user"></p>
+
+            <div class="admin-gate-actions">
+              <a href="/index.html" class="btn btn-secondary btn-md">Перейти в каталог</a>
+              <button type="button" class="btn btn-primary btn-md" data-action="logout">Выйти из аккаунта</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Состояние C: Дашборд администратора -->
+        <div class="admin-dashboard" id="admin-dashboard" hidden>
+          <div class="admin-header">
+            <div class="admin-header-main">
+              <div class="admin-title-row">
+                <h1 class="admin-title">Заказы</h1>
+                <span class="admin-last-updated" id="admin-last-updated">Обновление...</span>
+              </div>
+            </div>
+
+            <button type="button" id="admin-refresh-btn" class="btn btn-secondary btn-sm admin-refresh-btn">
+              <svg class="admin-refresh-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M16.25 10A6.25 6.25 0 1 1 14.42 5.58" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M16.5 3.25V6.5H13.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Обновить</span>
+            </button>
+          </div>
+
+          <div class="admin-metrics-bar" id="admin-kpi-grid" aria-label="Сводка по заказам">
+            <div class="admin-metric-cell">
+              <span class="admin-metric-label">Всего заказов</span>
+              <strong class="admin-metric-value" id="kpi-total">0</strong>
+            </div>
+            <div class="admin-metric-cell">
+              <span class="admin-metric-label">
+                <span class="admin-metric-dot admin-metric-dot--new" aria-hidden="true"></span>
+                <span>Новые</span>
+              </span>
+              <strong class="admin-metric-value" id="kpi-new">0</strong>
+            </div>
+            <div class="admin-metric-cell">
+              <span class="admin-metric-label">
+                <span class="admin-metric-dot admin-metric-dot--ready" aria-hidden="true"></span>
+                <span>Готовы к выдаче</span>
+              </span>
+              <strong class="admin-metric-value" id="kpi-ready">0</strong>
+            </div>
+            <div class="admin-metric-cell">
+              <span class="admin-metric-label">Сумма активных</span>
+              <strong class="admin-metric-value admin-metric-value--num" id="kpi-active-sum">0 ₽</strong>
+            </div>
+          </div>
+
+          <div class="admin-toolbar">
+            <div class="admin-status-tabs" id="admin-status-tabs" role="tablist" aria-label="Фильтр по статусам заказов">
+              <span class="admin-tabs-indicator" id="admin-tabs-indicator" aria-hidden="true"></span>
+            </div>
+
+            <div class="admin-search-box">
+              <svg class="admin-search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="5.75" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M13.25 13.25L16.75 16.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <input
+                type="search"
+                id="admin-search"
+                class="admin-search-input"
+                placeholder="№ заказа, клиент, телефон, модель..."
+                autocomplete="off"
+                aria-label="Поиск заказов"
+              >
+              <button
+                type="button"
+                id="admin-search-clear"
+                class="admin-search-clear"
+                aria-label="Очистить поиск"
+                hidden
+              >×</button>
+            </div>
+          </div>
+
+          <div class="admin-state" id="admin-error" hidden>
+            <h2 class="admin-state-title">Не удалось загрузить заказы</h2>
+            <p class="admin-state-text" id="admin-error-text"></p>
+            <button type="button" id="admin-retry-btn" class="btn btn-primary btn-md">Повторить</button>
+          </div>
+
+          <div class="admin-state" id="admin-empty" hidden>
+            <h2 class="admin-state-title" id="admin-empty-title">Заказов пока нет</h2>
+            <p class="admin-state-text" id="admin-empty-text"></p>
+            <button type="button" id="admin-reset-filters-btn" class="btn btn-primary btn-md" hidden>
+              Сбросить фильтры
+            </button>
+          </div>
+
+          <div id="orders-container"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Единый плавающий поповер статуса (вне таблицы и карточек, zero-clipping) -->
+  <div
+    class="admin-status-popover"
+    id="admin-status-popover"
+    role="listbox"
+    aria-label="Выбор статуса заказа"
+    hidden
+  ></div>
+
+  <!-- Модальное окно подтверждения удаления -->
+  <div class="admin-modal-backdrop" id="delete-confirm-modal" aria-hidden="true">
+    <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="admin-modal-header">
+        <h2 class="admin-modal-title" id="delete-modal-title">Удалить заказ?</h2>
+        <button type="button" class="admin-modal-close" id="delete-modal-close" aria-label="Закрыть">×</button>
+      </div>
+      <p class="admin-modal-summary" id="delete-modal-summary"></p>
+      <p class="admin-modal-warning">
+        Запись будет удалена из базы данных без возможности восстановления.
+      </p>
+      <div class="admin-modal-actions">
+        <button type="button" class="btn btn-secondary btn-md" id="delete-cancel-btn">Отмена</button>
+        <button type="button" class="btn admin-btn-danger btn-md" id="delete-confirm-btn">Удалить заказ</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="/index.html" class="brand-logo">OUTLINE</a>
+          <p class="footer-brand-desc">
+            Минималистичная капсульная одежда. Самовывоз с примеркой до оплаты.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Навигация</h3>
+          <ul class="footer-links">
+            <li><a href="/index.html">Каталог</a></li>
+            <li><a href="/order.html">Оформление заказа</a></li>
+            <li data-admin-only hidden><a href="/admin.html">Админ-панель</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Шоурум</h3>
+          <ul class="footer-contacts">
+            <li>Москва, ул. Большая Никитская, 24</li>
+            <li>Ежедневно 10:00 — 21:00</li>
+            <li><a href="tel:+74950102409">+7 (495) 010-24-09</a></li>
+            <li><a href="mailto:hello@outline.store">hello@outline.store</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        © 2026 OUTLINE. Все права защищены.
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
